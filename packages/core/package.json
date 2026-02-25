@@ -1,0 +1,35 @@
+{
+  "name": "@liquid-glass/core",
+  "version": "0.1.0",
+  "description": "Framework-agnostic core for Liquid Glass UI effects — refraction, displacement maps, SVG filters",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": ["dist"],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ArkDev7/looks-glassy.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/ArkDev7/looks-glassy/tree/main/packages/core#readme",
+  "bugs": {
+    "url": "https://github.com/ArkDev7/looks-glassy/issues"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0"
+  },
+  "license": "MIT",
+  "keywords": ["liquid-glass", "refraction", "glass", "ui", "svg-filter", "backdrop-filter", "apple"]
+}

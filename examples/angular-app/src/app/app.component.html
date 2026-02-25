@@ -1,0 +1,264 @@
+<div class="page">
+  <!-- Wallpaper -->
+  <div class="wallpaper" [style.backgroundImage]="'url(' + bg + ')'"></div>
+
+  <!-- Controls panel -->
+  <div class="controls-panel" [ngClass]="{ open: panelOpen }">
+    <button class="controls-toggle" (click)="panelOpen = !panelOpen">
+      {{ panelOpen ? '\u00AB' : '\u00BB' }}
+    </button>
+    <div class="controls-scroll">
+      <div class="controls-title">Parameters</div>
+
+      <!-- Presets -->
+      <div class="ctrl-section">Presets</div>
+      <div class="ctrl-presets">
+        <button *ngFor="let preset of presets; let i = index"
+                class="ctrl-preset-btn"
+                [ngClass]="{ active: i === activePreset }"
+                (click)="selectPreset(i)">
+          {{ preset.name }}
+        </button>
+      </div>
+
+      <!-- Surface -->
+      <div class="ctrl-section">Surface</div>
+      <div class="ctrl-row">
+        <select [(ngModel)]="params.surface">
+          <option *ngFor="let s of surfaces" [value]="s">{{ s }}</option>
+        </select>
+      </div>
+
+      <!-- Refraction -->
+      <div class="ctrl-section">Refraction</div>
+      <div class="ctrl-row">
+        <label>Thickness</label>
+        <input type="range" min="10" max="200" step="5" [(ngModel)]="params.thickness" />
+        <span class="ctrl-val">{{ params.thickness }}</span>
+      </div>
+      <div class="ctrl-row">
+        <label>Bezel</label>
+        <input type="range" min="2" max="60" step="1" [(ngModel)]="params.bezel" />
+        <span class="ctrl-val">{{ params.bezel }}</span>
+      </div>
+      <div class="ctrl-row">
+        <label>IOR</label>
+        <input type="range" min="1.0" max="3.0" step="0.05" [(ngModel)]="params.ior" />
+        <span class="ctrl-val">{{ params.ior }}</span>
+      </div>
+      <div class="ctrl-row">
+        <label>Scale</label>
+        <input type="range" min="0.1" max="3.0" step="0.1" [(ngModel)]="params.scale" />
+        <span class="ctrl-val">{{ params.scale }}</span>
+      </div>
+
+      <!-- Specular -->
+      <div class="ctrl-section">Specular</div>
+      <div class="ctrl-row">
+        <label>Opacity</label>
+        <input type="range" min="0" max="1" step="0.05" [(ngModel)]="params.specOpacity" />
+        <span class="ctrl-val">{{ params.specOpacity }}</span>
+      </div>
+      <div class="ctrl-row">
+        <label>Saturation</label>
+        <input type="range" min="0" max="12" step="1" [(ngModel)]="params.specSat" />
+        <span class="ctrl-val">{{ params.specSat }}</span>
+      </div>
+
+      <!-- Enhancement -->
+      <div class="ctrl-section">Enhancement</div>
+      <div class="ctrl-row">
+        <label>Blur</label>
+        <input type="range" min="0" max="5" step="0.1" [(ngModel)]="params.blur" />
+        <span class="ctrl-val">{{ params.blur }}</span>
+      </div>
+      <div class="ctrl-row">
+        <label>Tint Opacity</label>
+        <input type="range" min="0" max="0.5" step="0.01" [(ngModel)]="params.tintOpacity" />
+        <span class="ctrl-val">{{ params.tintOpacity }}</span>
+      </div>
+      <div class="ctrl-row">
+        <label>Border Radius</label>
+        <input type="range" min="0" max="80" step="1" [(ngModel)]="params.borderRadius" />
+        <span class="ctrl-val">{{ params.borderRadius }}</span>
+      </div>
+
+      <!-- Tint color -->
+      <div class="ctrl-row">
+        <label>Tint R</label>
+        <input type="range" min="0" max="255" step="1" [ngModel]="params.tintColor[0]" (ngModelChange)="setTintR($event)" />
+        <span class="ctrl-val">{{ params.tintColor[0] }}</span>
+      </div>
+      <div class="ctrl-row">
+        <label>Tint G</label>
+        <input type="range" min="0" max="255" step="1" [ngModel]="params.tintColor[1]" (ngModelChange)="setTintG($event)" />
+        <span class="ctrl-val">{{ params.tintColor[1] }}</span>
+      </div>
+      <div class="ctrl-row">
+        <label>Tint B</label>
+        <input type="range" min="0" max="255" step="1" [ngModel]="params.tintColor[2]" (ngModelChange)="setTintB($event)" />
+        <span class="ctrl-val">{{ params.tintColor[2] }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- Hero -->
+    <header class="hero">
+      <h1>&#64;liquid-glass/angular</h1>
+      <p>Physics-based glass refraction for Angular. Tweak all parameters live with the controls panel.</p>
+      <span class="badge">
+        {{ isSupported ? 'Full refraction active' : 'Blur fallback (needs Chromium)' }}
+      </span>
+    </header>
+
+    <!-- ─── Section 1: Component usage ─── -->
+    <div class="section-title">&lt;liquid-glass&gt; Component</div>
+    <div class="showcase-row">
+
+      <!-- Search bar -->
+      <liquid-glass
+        [surface]="p.surface"
+        [glassThickness]="p.thickness"
+        [bezelWidth]="p.bezel"
+        [refractiveIndex]="p.ior"
+        [scaleRatio]="p.scale"
+        [blur]="p.blur"
+        [specularOpacity]="p.specOpacity"
+        [specularSaturation]="p.specSat"
+        [specularAngle]="lightAngle"
+        [tintColor]="p.tintColor"
+        [tintOpacity]="p.tintOpacity"
+        [borderRadius]="p.borderRadius + 6"
+        [width]="320" [height]="52"
+        cssClass="glass-panel">
+        <div class="search-inner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+          </svg>
+          <span>Search...</span>
+        </div>
+      </liquid-glass>
+
+      <!-- Music card -->
+      <liquid-glass
+        [surface]="p.surface"
+        [glassThickness]="p.thickness"
+        [bezelWidth]="p.bezel"
+        [refractiveIndex]="p.ior"
+        [scaleRatio]="p.scale"
+        [blur]="p.blur"
+        [specularOpacity]="p.specOpacity"
+        [specularSaturation]="p.specSat"
+        [specularAngle]="lightAngle"
+        [tintColor]="p.tintColor"
+        [tintOpacity]="p.tintOpacity"
+        [borderRadius]="p.borderRadius"
+        [width]="240" [height]="220"
+        cssClass="glass-panel">
+        <div class="music-inner">
+          <div class="album-art">
+            <svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+            </svg>
+          </div>
+          <div class="track">Refracted Light</div>
+          <div class="artist">Angular Prism</div>
+          <div class="progress-bar"><div class="fill"></div></div>
+        </div>
+      </liquid-glass>
+
+      <!-- Circle -->
+      <liquid-glass
+        [surface]="p.surface"
+        [glassThickness]="p.thickness"
+        [bezelWidth]="40"
+        [refractiveIndex]="p.ior"
+        [scaleRatio]="p.scale"
+        [blur]="p.blur"
+        [specularOpacity]="p.specOpacity"
+        [specularSaturation]="p.specSat"
+        [specularAngle]="lightAngle"
+        [tintColor]="p.tintColor"
+        [tintOpacity]="p.tintOpacity"
+        [borderRadius]="80"
+        [width]="160" [height]="160"
+        cssClass="glass-panel">
+        <div class="circle-inner">
+          <div class="temp">18°</div>
+          <div class="label">Lisboa</div>
+        </div>
+      </liquid-glass>
+    </div>
+
+    <!-- ─── Section 2: Directive usage ─── -->
+    <div class="section-title">[liquidGlass] Directive</div>
+    <p class="section-desc">The directive applies the effect to any host element — no wrapper needed.</p>
+
+    <div class="card-grid">
+      <div *ngFor="let n of notifications"
+           liquidGlass
+           [surface]="p.surface"
+           [glassThickness]="p.thickness"
+           [bezelWidth]="p.bezel"
+           [refractiveIndex]="p.ior"
+           [scaleRatio]="p.scale"
+           [blur]="p.blur"
+           [specularOpacity]="p.specOpacity"
+           [specularSaturation]="p.specSat"
+           [specularAngle]="lightAngle"
+           [tintColor]="p.tintColor"
+           [tintOpacity]="p.tintOpacity"
+           [borderRadius]="p.borderRadius - 4"
+           [lgWidth]="400" [lgHeight]="80"
+           class="glass-panel notification-card">
+        <div class="notification-inner">
+          <div class="notif-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <ng-container *ngIf="n.icon === 'bell'">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </ng-container>
+              <ng-container *ngIf="n.icon === 'mail'">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+              </ng-container>
+              <ng-container *ngIf="n.icon === 'check'">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+              </ng-container>
+            </svg>
+          </div>
+          <div class="notif-text">
+            <div class="title">{{ n.title }}</div>
+            <div class="body">{{ n.body }}</div>
+          </div>
+          <div class="notif-time">{{ n.time }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Section 3: Stat widgets ─── -->
+    <div class="section-title">Dashboard Widgets</div>
+    <div class="stat-grid">
+      <liquid-glass *ngFor="let s of stats"
+        [surface]="p.surface"
+        [glassThickness]="p.thickness"
+        [bezelWidth]="p.bezel"
+        [refractiveIndex]="p.ior"
+        [scaleRatio]="p.scale"
+        [blur]="p.blur"
+        [specularOpacity]="p.specOpacity"
+        [specularSaturation]="p.specSat"
+        [specularAngle]="lightAngle"
+        [tintColor]="p.tintColor"
+        [tintOpacity]="p.tintOpacity"
+        [borderRadius]="p.borderRadius - 4"
+        [width]="180" [height]="120"
+        cssClass="glass-panel">
+        <div class="stat-inner">
+          <div class="stat-value">{{ s.value }}</div>
+          <div class="stat-label">{{ s.label }}</div>
+          <div class="stat-change">{{ s.change }}</div>
+        </div>
+      </liquid-glass>
+    </div>
+  </div>
+</div>

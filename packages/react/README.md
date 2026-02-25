@@ -1,0 +1,59 @@
+# @liquid-glass/react
+
+React component for the Liquid Glass UI effect — refractive glass with specular highlights, powered by SVG displacement maps.
+
+## Installation
+
+```bash
+npm install @liquid-glass/core @liquid-glass/react
+```
+
+**Requires:** React 18+
+
+## Usage
+
+```tsx
+import { LiquidGlass } from '@liquid-glass/react';
+
+function App() {
+  return (
+    <LiquidGlass style={{ width: 300, height: 200 }}>
+      <p>Content behind glass</p>
+    </LiquidGlass>
+  );
+}
+```
+
+All props are optional — defaults produce an Apple-style glass panel.
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `surface` | `SurfaceType \| SurfaceFunction` | `'convex_squircle'` | Surface profile shape |
+| `glassThickness` | `number` | `80` | Virtual glass thickness |
+| `bezelWidth` | `number` | `24` | Curved bezel width (px) |
+| `refractiveIndex` | `number` | `1.5` | Index of refraction |
+| `scaleRatio` | `number` | `1.0` | Displacement scale multiplier |
+| `specularOpacity` | `number` | `0.45` | Specular highlight opacity (0-1) |
+| `specularAngle` | `number` | `Math.PI / 3` | Light angle (radians) |
+| `specularSaturation` | `number` | `5` | Color saturation boost (0-12) |
+| `blur` | `number` | `0.4` | Pre-displacement blur (px) |
+| `tintColor` | `[r, g, b]` | `[255, 255, 255]` | Glass tint RGB |
+| `tintOpacity` | `number` | `0.05` | Tint opacity (0-1) |
+| `innerShadowBlur` | `number` | `22` | Inner shadow blur (px) |
+| `innerShadowSpread` | `number` | `-4` | Inner shadow spread (px) |
+| `innerShadowColor` | `string` | `'rgba(255,255,255,0.45)'` | Inner shadow color |
+| `outerShadowBlur` | `number` | `24` | Outer box-shadow blur (px) |
+| `borderRadius` | `number` | `32` | Border radius (px) |
+| `width` / `height` | `number` | auto-measured | Override element dimensions |
+
+The component also accepts all standard `HTMLDivElement` attributes (`className`, `onClick`, etc.) and supports `ref` forwarding.
+
+## Documentation
+
+See the [main repository](https://github.com/ArkDev7/looks-glassy) for full documentation, examples, and demos.
+
+## License
+
+[MIT](../../LICENSE)

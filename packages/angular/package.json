@@ -1,0 +1,46 @@
+{
+  "name": "@liquid-glass/angular",
+  "version": "0.1.0",
+  "description": "Angular directive and component for Liquid Glass UI effects",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": ["dist"],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ArkDev7/looks-glassy.git",
+    "directory": "packages/angular"
+  },
+  "homepage": "https://github.com/ArkDev7/looks-glassy/tree/main/packages/angular#readme",
+  "bugs": {
+    "url": "https://github.com/ArkDev7/looks-glassy/issues"
+  },
+  "peerDependencies": {
+    "@angular/core": ">=17.0.0",
+    "@angular/common": ">=17.0.0"
+  },
+  "dependencies": {
+    "@liquid-glass/core": "^0.1.0"
+  },
+  "devDependencies": {
+    "@angular/core": "^19.0.0",
+    "@angular/common": "^19.0.0",
+    "rxjs": "^7.8.0",
+    "typescript": "^5.5.0",
+    "zone.js": "^0.15.0"
+  },
+  "license": "MIT",
+  "keywords": ["liquid-glass", "angular", "glass", "refraction", "backdrop-filter", "apple"]
+}

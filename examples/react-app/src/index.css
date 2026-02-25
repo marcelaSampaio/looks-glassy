@@ -1,0 +1,13 @@
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --font: -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
+  --mono: 'SF Mono', 'Fira Code', ui-monospace, monospace;
+}
+
+body {
+  font-family: var(--font);
+  color: #fff;
+  min-height: 100vh;
+  overflow-x: hidden;
+}

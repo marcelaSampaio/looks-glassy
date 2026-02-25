@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Liquid Glass Playground</title>
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --accent: #a78bfa;
+      --accent-dim: rgba(167, 139, 250, .35);
+      --panel-bg: rgba(10, 10, 18, .68);
+      --text: #e2e0ef;
+      --text-dim: rgba(226, 224, 239, .45);
+      --mono: 'SF Mono', 'Cascadia Code', 'Fira Code', ui-monospace, monospace;
+    }
+
+    body {
+      width: 100vw; height: 100vh; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
+      font-weight: 400;
+      color: var(--text);
+      background: #0a0a12;
+    }
+
+    /* ── Wallpaper layer ── */
+    #wallpaper {
+      position: fixed; inset: 0; z-index: 0;
+      background: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=2400&auto=format&fit=crop') center/cover no-repeat;
+      transition: opacity .6s ease;
+    }
+
+    /* ── Showcase area (holds the glass panels) ── */
+    #stage {
+      position: fixed; inset: 0; z-index: 1;
+      display: flex; align-items: center; justify-content: center;
+      gap: 28px;
+      padding: 20px;
+    }
+
+    /* ── Glass element ── */
+    .glass {
+      position: relative;
+      border-radius: var(--gr, 32px);
+      isolation: isolate;
+      cursor: move;
+      touch-action: none;
+      box-shadow: 0 6px 32px rgba(0,0,0,.22);
+      transition: box-shadow .25s ease;
+    }
+    .glass:hover { box-shadow: 0 8px 40px rgba(0,0,0,.35); }
+
+    .glass__tint {
+      position: absolute; inset: 0; z-index: 1;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+    .glass__refract {
+      position: absolute; inset: 0; z-index: -1;
+      border-radius: inherit;
+      isolation: isolate;
+    }
+    .glass__content {
+      position: relative; z-index: 2;
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 20px;
+      pointer-events: none;
+    }
+
+    /* ── Preset gallery chips ── */
+    #presets {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 200;
+      display: flex; gap: 8px;
+    }
+    .preset-chip {
+      padding: 6px 14px;
+      font-size: 12px; font-weight: 500;
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 100px;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: all .2s ease;
+      white-space: nowrap;
+    }
+    .preset-chip:hover { color: var(--text); border-color: var(--accent-dim); }
+    .preset-chip.active { color: var(--accent); border-color: var(--accent); background: rgba(167,139,250,.1); }
+
+    /* ── Sidebar controls ── */
+    #sidebar {
+      position: fixed; top: 56px; right: 14px; bottom: 14px;
+      width: 280px; z-index: 100;
+      background: var(--panel-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 16px;
+      padding: 18px 16px;
+      overflow-y: auto;
+      font-size: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,.12) transparent;
+    }
+
+    .ctrl-group { margin-bottom: 16px; }
+    .ctrl-group__title {
+      font-size: 10px; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 8px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .ctrl-group__title::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(90deg, var(--accent-dim), transparent);
+    }
+
+    .ctrl-row {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      margin: 4px 0;
+      gap: 8px;
+    }
+    .ctrl-row label { color: var(--text-dim); flex-shrink: 0; min-width: 80px; }
+    .ctrl-row input[type="range"] {
+      flex: 1; height: 4px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .ctrl-row .v {
+      font-family: var(--mono); font-size: 10px;
+      color: var(--text-dim); min-width: 32px; text-align: right;
+    }
+    .ctrl-row select {
+      flex: 1;
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 6px;
+      padding: 4px 8px; font-size: 12px;
+      cursor: pointer;
+    }
+    .ctrl-row input[type="color"] {
+      width: 24px; height: 24px; border: none;
+      border-radius: 6px; cursor: pointer;
+      background: transparent;
+    }
+    .ctrl-row input[type="text"] {
+      flex: 1;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 6px;
+      padding: 4px 8px; color: var(--text); font-size: 12px;
+    }
+
+    /* Toggle switch */
+    .toggle { position: relative; width: 36px; height: 20px; flex-shrink: 0; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle span {
+      position: absolute; inset: 0; cursor: pointer;
+      background: rgba(255,255,255,.1); border-radius: 20px;
+      transition: .2s;
+    }
+    .toggle span::before {
+      content: ''; position: absolute; left: 2px; top: 2px;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: var(--text-dim); transition: .2s;
+    }
+    .toggle input:checked + span { background: var(--accent-dim); }
+    .toggle input:checked + span::before { transform: translateX(16px); background: var(--accent); }
+
+    /* ── Info badges ── */
+    .info-bar {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 50;
+      display: flex; gap: 10px; align-items: center;
+    }
+    .info-pill {
+      font-size: 11px; color: var(--text-dim);
+      background: var(--panel-bg);
+      backdrop-filter: blur(10px);
+      padding: 5px 12px; border-radius: 100px;
+      border: 1px solid rgba(255,255,255,.05);
+      white-space: nowrap;
+    }
+    .info-pill a { color: var(--accent); text-decoration: none; }
+    .info-pill a:hover { text-decoration: underline; }
+
+    /* ── Content inside glass panels ── */
+    .panel-label {
+      font-size: 11px; font-weight: 500;
+      letter-spacing: .05em; text-transform: uppercase;
+      color: rgba(255,255,255,.5);
+      margin-bottom: 4px;
+    }
+    .panel-title {
+      font-size: 18px; font-weight: 600;
+      color: rgba(255,255,255,.85);
+    }
+    .panel-icon {
+      font-size: 28px; margin-bottom: 8px;
+      filter: grayscale(.2);
+    }
+
+    @media (max-width: 800px) {
+      #sidebar { display: none; }
+      #stage { flex-direction: column; gap: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="wallpaper"></div>
+
+<!-- ── Preset gallery ── -->
+<div id="presets"></div>
+
+<!-- ── Glass showcase ── -->
+<div id="stage">
+  <div class="glass" id="g1" style="width:260px;height:180px;">
+    <div class="glass__tint"></div>
+    <div class="glass__refract"></div>
+    <div class="glass__content">
+      <div class="panel-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      </div>
+      <div class="panel-label">Search</div>
+      <div class="panel-title" style="font-size:14px;color:rgba(255,255,255,.4);font-weight:400;">Find anything...</div>
+    </div>
+  </div>
+  <div class="glass" id="g2" style="width:220px;height:280px;">
+    <div class="glass__tint"></div>
+    <div class="glass__refract"></div>
+    <div class="glass__content">
+      <div class="panel-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      </div>
+      <div class="panel-label">Now Playing</div>
+      <div class="panel-title">Glass Echoes</div>
+    </div>
+  </div>
+  <div class="glass" id="g3" style="width:200px;height:200px; --gr:50%;">
+    <div class="glass__tint"></div>
+    <div class="glass__refract"></div>
+    <div class="glass__content">
+      <div class="panel-icon">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      </div>
+      <div class="panel-title" style="font-size:14px;">Circle</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Controls sidebar ── -->
+<div id="sidebar">
+  <div class="ctrl-group">
+    <div class="ctrl-group__title">Surface</div>
+    <div class="ctrl-row"><label>Profile</label>
+      <select id="c-surface">
+        <option value="convex_squircle" selected>Squircle</option>
+        <option value="convex_circle">Circle</option>
+        <option value="concave">Concave</option>
+        <option value="lip">Lip</option>
+      </select>
+    </div>
+    <div class="ctrl-row"><label>Thickness</label><input type="range" id="c-thickness" min="10" max="200" value="80"><span class="v" id="v-thickness">80</span></div>
+    <div class="ctrl-row"><label>Bezel</label><input type="range" id="c-bezel" min="2" max="60" value="24"><span class="v" id="v-bezel">24</span></div>
+    <div class="ctrl-row"><label>IOR</label><input type="range" id="c-ior" min="1.0" max="3.0" step="0.05" value="1.5"><span class="v" id="v-ior">1.50</span></div>
+    <div class="ctrl-row"><label>Scale</label><input type="range" id="c-scale" min="0" max="2.0" step="0.05" value="1.0"><span class="v" id="v-scale">1.00</span></div>
+  </div>
+
+  <div class="ctrl-group">
+    <div class="ctrl-group__title">Light & Specular</div>
+    <div class="ctrl-row"><label>Follow cursor</label>
+      <label class="toggle"><input type="checkbox" id="c-follow-cursor" checked><span></span></label>
+    </div>
+    <div class="ctrl-row"><label>Opacity</label><input type="range" id="c-spec-opacity" min="0" max="1" step="0.05" value="0.45"><span class="v" id="v-spec-opacity">0.45</span></div>
+    <div class="ctrl-row"><label>Saturation</label><input type="range" id="c-spec-sat" min="0" max="12" step="1" value="5"><span class="v" id="v-spec-sat">5</span></div>
+    <div class="ctrl-row"><label>Angle</label><input type="range" id="c-light-angle" min="0" max="6.28" step="0.05" value="1.05"><span class="v" id="v-light-angle">1.05</span></div>
+  </div>
+
+  <div class="ctrl-group">
+    <div class="ctrl-group__title">Glass</div>
+    <div class="ctrl-row"><label>Frost blur</label><input type="range" id="c-blur" min="0" max="8" step="0.1" value="0.4"><span class="v" id="v-blur">0.4</span></div>
+    <div class="ctrl-row"><label>Tint</label><input type="color" id="c-tint-color" value="#ffffff"><input type="range" id="c-tint-opacity" min="0" max="40" value="5" style="flex:1;margin-left:6px;"><span class="v" id="v-tint-opacity">5%</span></div>
+    <div class="ctrl-row"><label>Bg opacity</label><input type="range" id="c-bg-opacity" min="0" max="100" value="60"><span class="v" id="v-bg-opacity">60%</span></div>
+  </div>
+
+  <div class="ctrl-group">
+    <div class="ctrl-group__title">Inner Shadow</div>
+    <div class="ctrl-row"><label>Color</label><input type="color" id="c-sh-color" value="#ffffff"></div>
+    <div class="ctrl-row"><label>Blur</label><input type="range" id="c-sh-blur" min="0" max="50" value="22"><span class="v" id="v-sh-blur">22</span></div>
+    <div class="ctrl-row"><label>Spread</label><input type="range" id="c-sh-spread" min="-20" max="10" value="-4"><span class="v" id="v-sh-spread">-4</span></div>
+    <div class="ctrl-row"><label>Opacity</label><input type="range" id="c-sh-opacity" min="0" max="100" value="45"><span class="v" id="v-sh-opacity">45%</span></div>
+  </div>
+
+  <div class="ctrl-group">
+    <div class="ctrl-group__title">Animation</div>
+    <div class="ctrl-row"><label>Scale pulse</label>
+      <label class="toggle"><input type="checkbox" id="c-animate-scale"><span></span></label>
+    </div>
+    <div class="ctrl-row"><label>Speed</label><input type="range" id="c-anim-speed" min="500" max="5000" step="100" value="2000"><span class="v" id="v-anim-speed">2.0s</span></div>
+  </div>
+
+  <div class="ctrl-group">
+    <div class="ctrl-group__title">Wallpaper</div>
+    <div class="ctrl-row"><input type="text" id="c-bg-url" placeholder="Paste image URL..."></div>
+  </div>
+</div>
+
+<!-- ── Bottom info ── -->
+<div class="info-bar">
+  <div class="info-pill" id="browser-badge"></div>
+  <div class="info-pill">Drag panels to move &middot; All controls affect every panel</div>
+</div>
+
+<!-- ── SVG filter container ── -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0"
+     style="position:absolute;overflow:hidden" color-interpolation-filters="sRGB">
+  <defs id="svg-defs"></defs>
+</svg>
+
+<script type="module">
+// ═══════════════════════════════════════════════════════════════════
+// LIQUID GLASS PLAYGROUND — Original demo for @liquid-glass library
+// ═══════════════════════════════════════════════════════════════════
+
+// ── Surface profiles ──
+const Surfaces = {
+  convex_squircle: x => Math.pow(1 - Math.pow(1 - x, 4), 0.25),
+  convex_circle:   x => Math.sqrt(1 - (1 - x) * (1 - x)),
+  concave:         x => 1 - Math.sqrt(1 - (1 - x) * (1 - x)),
+  lip: x => {
+    const cv = Math.pow(1 - Math.pow(1 - Math.min(x * 2, 1), 4), 0.25);
+    const cc = 1 - Math.sqrt(1 - (1 - x) * (1 - x)) + 0.1;
+    const t  = 6*x**5 - 15*x**4 + 10*x**3; // smootherstep
+    return cv * (1 - t) + cc * t;
+  },
+};
+
+// ── Snell's law refraction ──
+function traceRefractionProfile(thickness, bezel, surfFn, ior, N = 128) {
+  const eta = 1 / ior;
+  const out = new Float64Array(N);
+  for (let i = 0; i < N; i++) {
+    const x  = i / N;
+    const h  = surfFn(x);
+    const dx = 0.0001;
+    const dh = (surfFn(Math.min(x + dx, 1)) - h) / dx;
+    const m  = Math.sqrt(dh * dh + 1);
+    const nx = -dh / m, ny = -1 / m;
+    const dot = ny;
+    const k = 1 - eta * eta * (1 - dot * dot);
+    if (k < 0) continue;
+    const sq = Math.sqrt(k);
+    const rx = -(eta * dot + sq) * nx;
+    const ry = eta - (eta * dot + sq) * ny;
+    out[i] = rx * ((h * bezel + thickness) / ry);
+  }
+  return out;
+}
+
+// ── Canvas-based displacement map generation ──
+function renderDisplacementMap(w, h, r, bezel, profile, maxD) {
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d');
+  const im = cx.createImageData(w, h);
+  const px = im.data;
+  // neutral fill
+  for (let i = 0; i < px.length; i += 4) { px[i] = 128; px[i+1] = 128; px[i+2] = 0; px[i+3] = 255; }
+
+  const rSq  = r * r;
+  const r1Sq = (r + 1) ** 2;
+  const rbSq = Math.max(r - bezel, 0) ** 2;
+  const wb = w - r * 2, hb = h - r * 2, S = profile.length;
+
+  for (let py = 0; py < h; py++) {
+    for (let px2 = 0; px2 < w; px2++) {
+      const ox = px2 < r ? px2 - r : px2 >= w - r ? px2 - r - wb : 0;
+      const oy = py  < r ? py  - r : py  >= h - r ? py  - r - hb : 0;
+      const d2 = ox * ox + oy * oy;
+      if (d2 > r1Sq || d2 < rbSq) continue;
+      const dist = Math.sqrt(d2);
+      if (dist === 0) continue;
+      const fromEdge = r - dist;
+      const op = d2 < rSq ? 1 : 1 - (dist - Math.sqrt(rSq)) / (Math.sqrt(r1Sq) - Math.sqrt(rSq));
+      if (op <= 0) continue;
+      const cA = ox / dist, sA = oy / dist;
+      const idx = Math.min(((fromEdge / bezel) * S) | 0, S - 1);
+      const mag = profile[idx] || 0;
+      const dX = (-cA * mag) / maxD, dY = (-sA * mag) / maxD;
+      const off = (py * w + px2) * 4;
+      px[off]     = (128 + dX * 127 * op + 0.5) | 0;
+      px[off + 1] = (128 + dY * 127 * op + 0.5) | 0;
+    }
+  }
+  cx.putImageData(im, 0, 0);
+  return cv.toDataURL();
+}
+
+// ── Canvas-based specular highlight map ──
+function renderSpecularMap(w, h, r, bezel, angle) {
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d');
+  const im = cx.createImageData(w, h);
+  const px = im.data;
+
+  const rSq  = r * r;
+  const r1Sq = (r + 1) ** 2;
+  const rbSq = Math.max(r - bezel, 0) ** 2;
+  const wb = w - r * 2, hb = h - r * 2;
+  const lx = Math.cos(angle), ly = Math.sin(angle);
+
+  for (let py = 0; py < h; py++) {
+    for (let px2 = 0; px2 < w; px2++) {
+      const ox = px2 < r ? px2 - r : px2 >= w - r ? px2 - r - wb : 0;
+      const oy = py  < r ? py  - r : py  >= h - r ? py  - r - hb : 0;
+      const d2 = ox * ox + oy * oy;
+      if (d2 > r1Sq || d2 < rbSq) continue;
+      const dist = Math.sqrt(d2);
+      if (dist === 0) continue;
+      const fromEdge = r - dist;
+      const op = d2 < rSq ? 1 : 1 - (dist - Math.sqrt(rSq)) / (Math.sqrt(r1Sq) - Math.sqrt(rSq));
+      if (op <= 0) continue;
+      const dot = Math.abs((ox / dist) * lx + (-oy / dist) * ly);
+      const rim = Math.sqrt(Math.max(0, 1 - (1 - fromEdge) ** 2));
+      const val = dot * rim;
+      const c   = (255 * val) | 0;
+      const a   = (c * val * op) | 0;
+      const off = (py * w + px2) * 4;
+      px[off] = c; px[off+1] = c; px[off+2] = c; px[off+3] = a;
+    }
+  }
+  cx.putImageData(im, 0, 0);
+  return cv.toDataURL();
+}
+
+// ── State ──
+const panels = [...document.querySelectorAll('.glass')];
+let filterIdCounter = 0;
+
+const state = {
+  surface: 'convex_squircle', thickness: 80, bezel: 24, ior: 1.5,
+  scaleRatio: 1.0, blur: 0.4, specOpacity: 0.45, specSat: 5,
+  lightAngle: 1.05, followCursor: true, bgOpacity: 0.6,
+  tintColor: '#ffffff', tintOpacity: 5,
+  shColor: '#ffffff', shBlur: 22, shSpread: -4, shOpacity: 45,
+  animateScale: false, animSpeed: 2000,
+};
+
+// ── Presets ──
+const PRESETS = [
+  { name: 'Mountain Lake',  bg: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=2400&auto=format&fit=crop',
+    s: { surface:'convex_squircle', thickness:80, bezel:24, ior:1.5, scaleRatio:1, blur:0.4, specOpacity:.45, specSat:5, bgOpacity:60, tintColor:'#ffffff', tintOpacity:5, shBlur:22, shSpread:-4, shOpacity:45 }},
+  { name: 'Neon City',      bg: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?w=2400&auto=format&fit=crop',
+    s: { surface:'convex_circle', thickness:120, bezel:30, ior:1.8, scaleRatio:1.2, blur:0.6, specOpacity:.6, specSat:8, bgOpacity:70, tintColor:'#4a00e0', tintOpacity:12, shBlur:30, shSpread:-6, shOpacity:55 }},
+  { name: 'Warm Sunset',    bg: 'https://images.unsplash.com/photo-1507400492013-162706c8c05e?w=2400&auto=format&fit=crop',
+    s: { surface:'lip', thickness:60, bezel:18, ior:1.35, scaleRatio:0.8, blur:0.2, specOpacity:.35, specSat:3, bgOpacity:55, tintColor:'#ff6b35', tintOpacity:8, shBlur:18, shSpread:-3, shOpacity:40 }},
+  { name: 'Deep Ocean',     bg: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=2400&auto=format&fit=crop',
+    s: { surface:'concave', thickness:100, bezel:35, ior:2.0, scaleRatio:1.4, blur:1.0, specOpacity:.55, specSat:6, bgOpacity:65, tintColor:'#0077b6', tintOpacity:10, shBlur:25, shSpread:-5, shOpacity:50 }},
+  { name: 'Frosted Minimal',bg: 'https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=2400&auto=format&fit=crop',
+    s: { surface:'convex_squircle', thickness:40, bezel:12, ior:1.2, scaleRatio:0.5, blur:2.5, specOpacity:.2, specSat:2, bgOpacity:45, tintColor:'#ffffff', tintOpacity:15, shBlur:35, shSpread:-8, shOpacity:35 }},
+];
+
+// ── Build preset chips ──
+const presetsEl = document.getElementById('presets');
+PRESETS.forEach((p, i) => {
+  const chip = document.createElement('div');
+  chip.className = 'preset-chip' + (i === 0 ? ' active' : '');
+  chip.textContent = p.name;
+  chip.onclick = () => applyPreset(i);
+  presetsEl.appendChild(chip);
+});
+
+function applyPreset(idx) {
+  const p = PRESETS[idx];
+  document.getElementById('wallpaper').style.backgroundImage = `url('${p.bg}')`;
+  Object.entries(p.s).forEach(([k, v]) => {
+    if (k in state) state[k] = v;
+  });
+  syncControlsFromState();
+  rebuildAll();
+  document.querySelectorAll('.preset-chip').forEach((c, i) => c.classList.toggle('active', i === idx));
+}
+
+// ── Browser detection ──
+const svgBackdropSupported = (() => {
+  const el = document.createElement('div');
+  el.style.cssText = 'backdrop-filter: url(#_t)';
+  return el.style.backdropFilter.includes('url');
+})();
+document.getElementById('browser-badge').textContent = svgBackdropSupported
+  ? 'Chromium detected — full refraction active'
+  : 'Non-Chromium — using blur fallback';
+
+// ── Build SVG filter for one panel ──
+function buildFilter(panel) {
+  const w = panel.offsetWidth, h = panel.offsetHeight;
+  if (w < 2 || h < 2) return null;
+
+  const id = `lgf-${++filterIdCounter}`;
+  const surfFn = Surfaces[state.surface];
+  const r = parseInt(getComputedStyle(panel).borderRadius) || 32;
+  const bz = Math.min(state.bezel, r - 1, Math.min(w, h) / 2 - 1);
+
+  const profile = traceRefractionProfile(state.thickness, bz, surfFn, state.ior);
+  const maxD = Math.max(...Array.from(profile).map(Math.abs)) || 1;
+  const dispUrl = renderDisplacementMap(w, h, r, bz, profile, maxD);
+  const specUrl = renderSpecularMap(w, h, r, bz * 2.5, state.lightAngle);
+  const scale = maxD * state.scaleRatio;
+
+  return { id, w, h, scale, dispUrl, specUrl };
+}
+
+function assembleSvgFilter(f) {
+  return `
+    <filter id="${f.id}" x="0%" y="0%" width="100%" height="100%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="${state.blur}" result="frost"/>
+      <feImage href="${f.dispUrl}" x="0" y="0" width="${f.w}" height="${f.h}" result="dmap"/>
+      <feDisplacementMap in="frost" in2="dmap" scale="${f.scale}"
+        xChannelSelector="R" yChannelSelector="G" result="refracted"/>
+      <feColorMatrix in="refracted" type="saturate" values="${state.specSat}" result="sat"/>
+      <feImage href="${f.specUrl}" x="0" y="0" width="${f.w}" height="${f.h}" result="spec"/>
+      <feComposite in="sat" in2="spec" operator="in" result="specMask"/>
+      <feComponentTransfer in="spec" result="specDim">
+        <feFuncA type="linear" slope="${state.specOpacity}"/>
+      </feComponentTransfer>
+      <feBlend in="specMask" in2="refracted" mode="normal" result="merged"/>
+      <feBlend in="specDim" in2="merged" mode="normal"/>
+    </filter>`;
+}
+
+// ── Apply visual styles to a panel ──
+function stylePanel(panel, filterId) {
+  const hex = state.tintColor;
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  const tintRgba = `rgba(${r},${g},${b},${state.tintOpacity / 100})`;
+
+  const shHex = state.shColor;
+  const sr = parseInt(shHex.slice(1,3),16), sg = parseInt(shHex.slice(3,5),16), sb = parseInt(shHex.slice(5,7),16);
+  const shRgba = `rgba(${sr},${sg},${sb},${state.shOpacity / 100})`;
+
+  const tint = panel.querySelector('.glass__tint');
+  tint.style.cssText = `
+    box-shadow: inset 0 0 ${state.shBlur}px ${state.shSpread}px ${shRgba};
+    background: ${tintRgba};
+  `;
+
+  const refract = panel.querySelector('.glass__refract');
+  if (svgBackdropSupported && filterId) {
+    refract.style.backdropFilter = `url(#${filterId})`;
+    refract.style.webkitBackdropFilter = `url(#${filterId})`;
+  } else {
+    const fb = Math.max(state.blur * 8, 10);
+    refract.style.backdropFilter = `blur(${fb}px)`;
+    refract.style.webkitBackdropFilter = `blur(${fb}px)`;
+  }
+}
+
+// ── Rebuild all panels ──
+function rebuildAll() {
+  const defs = document.getElementById('svg-defs');
+  let svgInner = '';
+  panels.forEach(p => {
+    const f = buildFilter(p);
+    if (f && svgBackdropSupported) {
+      svgInner += assembleSvgFilter(f);
+      stylePanel(p, f.id);
+    } else {
+      stylePanel(p, null);
+    }
+  });
+  defs.innerHTML = svgInner;
+
+  // background opacity
+  document.getElementById('wallpaper').style.opacity = state.bgOpacity;
+}
+
+let rebuildTimer;
+function scheduleRebuild() {
+  clearTimeout(rebuildTimer);
+  rebuildTimer = setTimeout(rebuildAll, 25);
+}
+
+// ── Interactive light direction (cursor follows) ──
+document.addEventListener('pointermove', e => {
+  if (!state.followCursor) return;
+  const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+  state.lightAngle = Math.atan2(e.clientY - cy, e.clientX - cx) + Math.PI;
+  document.getElementById('c-light-angle').value = state.lightAngle.toFixed(2);
+  document.getElementById('v-light-angle').textContent = state.lightAngle.toFixed(2);
+  scheduleRebuild();
+});
+
+// ── Scale pulse animation (from kube.io: animate scale without map rebuild) ──
+let animFrame = null;
+function tickAnimation(t) {
+  if (!state.animateScale) { animFrame = null; return; }
+  const phase = (t % state.animSpeed) / state.animSpeed;
+  const ease  = 0.5 + 0.5 * Math.sin(phase * Math.PI * 2);
+  // Animate the feDisplacementMap scale attribute directly — no map rebuild needed
+  document.querySelectorAll('feDisplacementMap').forEach(el => {
+    const base = parseFloat(el.getAttribute('data-base-scale') || el.getAttribute('scale'));
+    if (!el.getAttribute('data-base-scale')) el.setAttribute('data-base-scale', base);
+    el.setAttribute('scale', base * (0.6 + ease * 0.8));
+  });
+  animFrame = requestAnimationFrame(tickAnimation);
+}
+
+// ── Drag logic ──
+panels.forEach(panel => {
+  let sx, sy;
+  panel.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    sx = e.clientX; sy = e.clientY;
+    const onMove = ev => {
+      ev.preventDefault();
+      const dx = ev.clientX - sx, dy = ev.clientY - sy;
+      sx = ev.clientX; sy = ev.clientY;
+      const rect = panel.getBoundingClientRect();
+      panel.style.position = 'absolute';
+      panel.style.left = (rect.left + dx) + 'px';
+      panel.style.top  = (rect.top  + dy) + 'px';
+    };
+    const onUp = () => { document.removeEventListener('pointermove', onMove); };
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerup', onUp, { once: true });
+  });
+});
+
+// ── Wire controls ──
+function $(id) { return document.getElementById(id); }
+
+const CTRL_MAP = [
+  // [element-id, state-key, value-display-id, formatter, triggers-rebuild]
+  ['c-thickness',    'thickness',    'v-thickness',    v => Math.round(v),  true],
+  ['c-bezel',        'bezel',        'v-bezel',        v => Math.round(v),  true],
+  ['c-ior',          'ior',          'v-ior',          v => (+v).toFixed(2),true],
+  ['c-scale',        'scaleRatio',   'v-scale',        v => (+v).toFixed(2),true],
+  ['c-blur',         'blur',         'v-blur',         v => (+v).toFixed(1),true],
+  ['c-spec-opacity', 'specOpacity',  'v-spec-opacity', v => (+v).toFixed(2),true],
+  ['c-spec-sat',     'specSat',      'v-spec-sat',     v => Math.round(v),  true],
+  ['c-light-angle',  'lightAngle',   'v-light-angle',  v => (+v).toFixed(2),true],
+  ['c-tint-opacity', 'tintOpacity',  'v-tint-opacity', v => Math.round(v) + '%', true],
+  ['c-bg-opacity',   'bgOpacity',    'v-bg-opacity',   v => Math.round(v) + '%', false],
+  ['c-sh-blur',      'shBlur',       'v-sh-blur',      v => Math.round(v),  false],
+  ['c-sh-spread',    'shSpread',     'v-sh-spread',    v => Math.round(v),  false],
+  ['c-sh-opacity',   'shOpacity',    'v-sh-opacity',   v => Math.round(v) + '%', false],
+  ['c-anim-speed',   'animSpeed',    'v-anim-speed',   v => (v/1000).toFixed(1)+'s', false],
+];
+
+CTRL_MAP.forEach(([elId, key, valId, fmt, rebuild]) => {
+  const el = $(elId);
+  if (!el) return;
+  el.addEventListener('input', () => {
+    state[key] = parseFloat(el.value);
+    if (valId) $(valId).textContent = fmt(el.value);
+    if (rebuild) scheduleRebuild();
+    else rebuildAll(); // just CSS changes, cheap
+  });
+});
+
+// Special controls
+$('c-surface').addEventListener('change', e => { state.surface = e.target.value; scheduleRebuild(); });
+$('c-tint-color').addEventListener('input', e => { state.tintColor = e.target.value; rebuildAll(); });
+$('c-sh-color').addEventListener('input', e => { state.shColor = e.target.value; rebuildAll(); });
+$('c-follow-cursor').addEventListener('change', e => { state.followCursor = e.target.checked; });
+
+$('c-animate-scale').addEventListener('change', e => {
+  state.animateScale = e.target.checked;
+  if (state.animateScale && !animFrame) animFrame = requestAnimationFrame(tickAnimation);
+});
+
+$('c-bg-url').addEventListener('change', function() {
+  if (this.value) $('wallpaper').style.backgroundImage = `url('${this.value}')`;
+});
+
+// ── Sync controls ← state (for presets) ──
+function syncControlsFromState() {
+  CTRL_MAP.forEach(([elId, key, valId, fmt]) => {
+    const el = $(elId);
+    if (el && state[key] !== undefined) {
+      el.value = state[key];
+      if (valId) $(valId).textContent = fmt(state[key]);
+    }
+  });
+  $('c-surface').value = state.surface;
+  $('c-tint-color').value = state.tintColor;
+  $('c-sh-color').value = state.shColor;
+  // bgOpacity is stored as 0-100 in controls, 0-1 in state for the filter
+  $('c-bg-opacity').value = state.bgOpacity * 100;
+  $('v-bg-opacity').textContent = Math.round(state.bgOpacity * 100) + '%';
+}
+
+// ── Init ──
+window.addEventListener('resize', () => scheduleRebuild());
+
+// Fix bgOpacity: controls use 0-100, state uses 0-1
+$('c-bg-opacity').addEventListener('input', () => {
+  state.bgOpacity = +$('c-bg-opacity').value / 100;
+  $('v-bg-opacity').textContent = $('c-bg-opacity').value + '%';
+  $('wallpaper').style.opacity = state.bgOpacity;
+});
+
+// Initial build
+requestAnimationFrame(() => {
+  state.bgOpacity = 0.6; // 60%
+  $('wallpaper').style.opacity = state.bgOpacity;
+  rebuildAll();
+});
+</script>
+</body>
+</html>

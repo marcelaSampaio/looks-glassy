@@ -1,0 +1,31 @@
+{
+  "name": "liquid-glass-monorepo",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ArkDev7/looks-glassy.git"
+  },
+  "homepage": "https://github.com/ArkDev7/looks-glassy#readme",
+  "bugs": {
+    "url": "https://github.com/ArkDev7/looks-glassy/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "workspaces": [
+    "packages/core",
+    "packages/react",
+    "packages/angular"
+  ],
+  "scripts": {
+    "build": "npm run build:core && npm run build:react && npm run build:angular",
+    "build:core": "cd packages/core && npm run build",
+    "build:react": "cd packages/react && npm run build",
+    "build:angular": "cd packages/angular && npm run build",
+    "demo": "cd demo && npx serve ."
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0"
+  }
+}
