@@ -1,40 +1,42 @@
-# @liquid-glass
+# @looks-glassy
 
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.5+-3178c6.svg)](https://www.typescriptlang.org/)
 
-Refractive **Liquid Glass** UI components for **React** and **Angular** — physics-based SVG displacement maps that approximate Apple's iOS 26 glass effect, with graceful fallbacks for all browsers.
+Refractive **looks-glassy** UI components for **React** and **Angular** — physics-based SVG displacement maps that approximate Apple's iOS 26 glass effect, with graceful fallbacks for all browsers.
 
-<!-- Add a screenshot or GIF of the demo here -->
+<p align="center">
+  <img src="docs/images/hero.png" alt="@looks-glassy demo — refractive glass UI components" width="720" />
+</p>
 
 ## Packages
 
 | Package | Description |
 |---------|-------------|
-| `@liquid-glass/core` | Framework-agnostic refraction pipeline, displacement map generation, SVG filter builder |
-| `@liquid-glass/react` | `<LiquidGlass>` React component with typed props and ref support |
-| `@liquid-glass/angular` | `LiquidGlassComponent` and `LiquidGlassDirective` for Angular 17+ |
+| `@looks-glassy/core` | Framework-agnostic refraction pipeline, displacement map generation, SVG filter builder |
+| `@looks-glassy/react` | `<LooksGlassy>` React component with typed props and ref support |
+| `@looks-glassy/angular` | `LooksGlassyComponent` and `LooksGlassyDirective` for Angular 17+ |
 
 ## Installation
 
 ```bash
 # React
-npm install @liquid-glass/core @liquid-glass/react
+npm install @looks-glassy/core @looks-glassy/react
 
 # Angular
-npm install @liquid-glass/core @liquid-glass/angular
+npm install @looks-glassy/core @looks-glassy/angular
 ```
 
 ## Quick Start — React
 
 ```tsx
-import { LiquidGlass } from '@liquid-glass/react';
+import { LooksGlassy } from '@looks-glassy/react';
 
 function App() {
   return (
-    <LiquidGlass style={{ width: 300, height: 200 }}>
+    <LooksGlassy style={{ width: 300, height: 200 }}>
       <p>Content behind glass</p>
-    </LiquidGlass>
+    </LooksGlassy>
   );
 }
 ```
@@ -67,16 +69,16 @@ All props are optional — the defaults produce a subtle, Apple-style glass pane
 
 ```typescript
 import { Component } from '@angular/core';
-import { LiquidGlassComponent } from '@liquid-glass/angular';
+import { LooksGlassyComponent } from '@looks-glassy/angular';
 
 @Component({
   selector: 'app-demo',
   standalone: true,
-  imports: [LiquidGlassComponent],
+  imports: [LooksGlassyComponent],
   template: `
-    <liquid-glass [width]="300" [height]="200">
+    <looks-glassy [width]="300" [height]="200">
       <p>Content behind glass</p>
-    </liquid-glass>
+    </looks-glassy>
   `,
 })
 export class DemoComponent {}
@@ -87,13 +89,13 @@ export class DemoComponent {}
 Apply the effect to any existing element:
 
 ```typescript
-import { LiquidGlassDirective } from '@liquid-glass/angular';
+import { LooksGlassyDirective } from '@looks-glassy/angular';
 
 @Component({
   standalone: true,
-  imports: [LiquidGlassDirective],
+  imports: [LooksGlassyDirective],
   template: `
-    <div liquidGlass
+    <div looksGlassy
          [lgWidth]="300"
          [lgHeight]="200"
          style="width: 300px; height: 200px;">
@@ -104,7 +106,7 @@ import { LiquidGlassDirective } from '@liquid-glass/angular';
 export class DemoComponent {}
 ```
 
-Both `LiquidGlassComponent` and `LiquidGlassDirective` accept the same inputs as the React props above. The directive uses `lgWidth` / `lgHeight` instead of `width` / `height` to avoid conflicts with native HTML attributes.
+Both `LooksGlassyComponent` and `LooksGlassyDirective` accept the same inputs as the React props above. The directive uses `lgWidth` / `lgHeight` instead of `width` / `height` to avoid conflicts with native HTML attributes.
 
 ## Surface Types
 
@@ -121,11 +123,11 @@ You can also pass a custom `SurfaceFunction: (x: number) => number` where `x` is
 
 ```typescript
 import {
-  createLiquidGlassFilter,
+  createLooksGlassyFilter,
   injectSvgFilter,
-} from '@liquid-glass/core';
+} from '@looks-glassy/core';
 
-const filter = createLiquidGlassFilter({
+const filter = createLooksGlassyFilter({
   width: 300,
   height: 200,
   refraction: { surface: 'convex_squircle', glassThickness: 80 },
@@ -179,11 +181,15 @@ Open in **Chrome** for the full effect.
 cd examples/react-app && npm install && npm run dev
 ```
 
+<img src="docs/images/react-example.png" alt="React example app" width="720" />
+
 ### Angular Example App
 
 ```bash
 cd examples/angular-app && npm install && npm start
 ```
+
+<img src="docs/images/angular-example.png" alt="Angular example app" width="720" />
 
 ## Performance Notes
 
@@ -197,8 +203,8 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for development setup and guidelines.
 
 ## Acknowledgments
 
-- [Liquid Glass in the Browser — kube.io](https://kube.io/blog/liquid-glass-css-svg/) — refraction, displacement maps, and specular technique
-- [archisvaze/liquid-glass](https://github.com/archisvaze/liquid-glass) — demo inspiration and additional controls
+- [looks-glassy in the Browser — kube.io](https://kube.io/blog/looks-glassy-css-svg/) — refraction, displacement maps, and specular technique
+- [archisvaze/looks-glassy](https://github.com/archisvaze/looks-glassy) — demo inspiration and additional controls
 
 ## License
 

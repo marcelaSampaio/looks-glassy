@@ -1,4 +1,4 @@
-# Contributing to @liquid-glass
+# Contributing to @looks-glassy
 
 Thanks for your interest in contributing! This guide will help you get started.
 
@@ -33,8 +33,8 @@ npm run build
 ```
 packages/
   core/         # Framework-agnostic SVG filter builder, displacement maps, physics
-  react/        # <LiquidGlass> React component
-  angular/      # LiquidGlassComponent + LiquidGlassDirective for Angular 17+
+  react/        # <LooksGlassy> React component
+  angular/      # LooksGlassyComponent + LooksGlassyDirective for Angular 17+
 
 examples/
   react-app/    # Vite-based React demo with interactive controls
@@ -55,7 +55,7 @@ npm run build:react
 npm run build:angular
 ```
 
-The packages must be built in order because `@liquid-glass/react` and `@liquid-glass/angular` depend on `@liquid-glass/core`.
+The packages must be built in order because `@looks-glassy/react` and `@looks-glassy/angular` depend on `@looks-glassy/core`.
 
 ## Running the Examples
 

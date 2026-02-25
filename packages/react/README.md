@@ -1,11 +1,13 @@
-# @liquid-glass/react
+# @looks-glassy/react
 
-React component for the Liquid Glass UI effect — refractive glass with specular highlights, powered by SVG displacement maps.
+React component for the looks-glassy UI effect — refractive glass with specular highlights, powered by SVG displacement maps.
+
+<img src="../../docs/images/react-example.png" alt="@looks-glassy/react example" width="720" />
 
 ## Installation
 
 ```bash
-npm install @liquid-glass/core @liquid-glass/react
+npm install @looks-glassy/core @looks-glassy/react
 ```
 
 **Requires:** React 18+
@@ -13,13 +15,13 @@ npm install @liquid-glass/core @liquid-glass/react
 ## Usage
 
 ```tsx
-import { LiquidGlass } from '@liquid-glass/react';
+import { LooksGlassy } from '@looks-glassy/react';
 
 function App() {
   return (
-    <LiquidGlass style={{ width: 300, height: 200 }}>
+    <LooksGlassy style={{ width: 300, height: 200 }}>
       <p>Content behind glass</p>
-    </LiquidGlass>
+    </LooksGlassy>
   );
 }
 ```

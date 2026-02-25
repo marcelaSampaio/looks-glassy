@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { LiquidGlass, supportsBackdropSvgFilter } from '@liquid-glass/react'
-import type { SurfaceType } from '@liquid-glass/react'
+import { LooksGlassy, supportsBackdropSvgFilter } from '@looks-glassy/react'
+import type { SurfaceType } from '@looks-glassy/react'
 import './App.css'
 
 // ── Presets ──
@@ -171,7 +171,7 @@ function App() {
 
       <div className="content">
         <header className="hero">
-          <h1>@liquid-glass/react</h1>
+          <h1>@looks-glassy/react</h1>
           <p>Physics-based refractive glass components for React. Tweak all parameters live with the controls panel.</p>
           <span className="badge">
             {isSupported ? 'Full refraction active' : 'Blur fallback (needs Chromium for refraction)'}
@@ -181,7 +181,7 @@ function App() {
         {/* ─── Showcase ─── */}
         <div className="section-title">Component Showcase</div>
         <div className="showcase-row">
-          <LiquidGlass
+          <LooksGlassy
             className="glass-panel"
             surface={p.surface}
             glassThickness={p.thickness}
@@ -204,9 +204,9 @@ function App() {
               </svg>
               <span>Search anything...</span>
             </div>
-          </LiquidGlass>
+          </LooksGlassy>
 
-          <LiquidGlass
+          <LooksGlassy
             className="glass-panel"
             surface={p.surface}
             glassThickness={p.thickness}
@@ -233,9 +233,9 @@ function App() {
               <div className="artist">Liquid Prism</div>
               <div className="progress-bar"><div className="fill" /></div>
             </div>
-          </LiquidGlass>
+          </LooksGlassy>
 
-          <LiquidGlass
+          <LooksGlassy
             className="glass-panel"
             surface={p.surface}
             glassThickness={p.thickness}
@@ -256,7 +256,7 @@ function App() {
               <div className="temp">22°</div>
               <div className="label">Zurich</div>
             </div>
-          </LiquidGlass>
+          </LooksGlassy>
         </div>
 
         {/* ─── Cards grid ─── */}
@@ -267,7 +267,7 @@ function App() {
             { icon: 'calendar', title: 'Meeting in 15 min', body: 'Design review with the team at 3:00 PM', time: '12m' },
             { icon: 'zap', title: 'Upload complete', body: 'Your project files are ready to share', time: '1h' },
           ].map((n, i) => (
-            <LiquidGlass
+            <LooksGlassy
               key={i}
               className="glass-panel"
               surface={p.surface}
@@ -298,7 +298,7 @@ function App() {
                 </div>
                 <div className="notif-time">{n.time}</div>
               </div>
-            </LiquidGlass>
+            </LooksGlassy>
           ))}
         </div>
 
@@ -311,7 +311,7 @@ function App() {
             { value: '340ms', label: 'Avg Latency', change: '-18%' },
             { value: '$12.8k', label: 'Revenue', change: '+24%' },
           ].map((s, i) => (
-            <LiquidGlass
+            <LooksGlassy
               key={i}
               className="glass-panel"
               surface={p.surface}
@@ -333,7 +333,7 @@ function App() {
                 <div className="stat-label">{s.label}</div>
                 <div className="stat-change">{s.change}</div>
               </div>
-            </LiquidGlass>
+            </LooksGlassy>
           ))}
         </div>
       </div>

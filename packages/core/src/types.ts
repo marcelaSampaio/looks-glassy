@@ -50,8 +50,8 @@ export interface EnhancementOptions {
   borderRadius?: number;
 }
 
-/** Complete liquid glass configuration */
-export interface LiquidGlassConfig {
+/** Complete looks-glassy configuration */
+export interface LooksGlassyConfig {
   refraction?: RefractionOptions;
   specular?: SpecularOptions;
   enhancement?: EnhancementOptions;
@@ -61,8 +61,8 @@ export interface LiquidGlassConfig {
   height: number;
 }
 
-/** Result from generating the liquid glass filter */
-export interface LiquidGlassFilter {
+/** Result from generating the looks-glassy filter */
+export interface LooksGlassyFilter {
   /** Unique filter ID for referencing in CSS */
   filterId: string;
   /** Complete SVG markup to inject into the DOM */

@@ -18,8 +18,8 @@
     "target": "ES2022",
     "module": "ES2022",
     "paths": {
-      "@liquid-glass/core": ["../../packages/core/src/index.ts"],
-      "@liquid-glass/angular": ["../../packages/angular/src/index.ts"]
+      "@looks-glassy/core": ["../../packages/core/src/index.ts"],
+      "@looks-glassy/angular": ["../../packages/angular/src/index.ts"]
     }
   },
   "angularCompilerOptions": {

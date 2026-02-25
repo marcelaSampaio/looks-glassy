@@ -1,8 +1,8 @@
 import { Component, HostListener } from '@angular/core';
 import { NgFor, NgIf, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { LiquidGlassComponent, LiquidGlassDirective, supportsBackdropSvgFilter } from '@liquid-glass/angular';
-import type { SurfaceType } from '@liquid-glass/angular';
+import { LooksGlassyComponent, LooksGlassyDirective, supportsBackdropSvgFilter } from '@looks-glassy/angular';
+import type { SurfaceType } from '@looks-glassy/angular';
 
 interface GlassParams {
   surface: SurfaceType;
@@ -26,7 +26,7 @@ interface Preset extends GlassParams {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [NgFor, NgIf, NgClass, FormsModule, LiquidGlassComponent, LiquidGlassDirective],
+  imports: [NgFor, NgIf, NgClass, FormsModule, LooksGlassyComponent, LooksGlassyDirective],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
 })

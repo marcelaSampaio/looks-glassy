@@ -1,6 +1,6 @@
 import type {
-  LiquidGlassConfig,
-  LiquidGlassFilter,
+  LooksGlassyConfig,
+  LooksGlassyFilter,
   RefractionOptions,
   SpecularOptions,
   EnhancementOptions,
@@ -17,7 +17,7 @@ let _filterCounter = 0;
 
 /** Generate a unique filter ID */
 function nextFilterId(): string {
-  return `liquid-glass-${++_filterCounter}-${Date.now().toString(36)}`;
+  return `looks-glassy-${++_filterCounter}-${Date.now().toString(36)}`;
 }
 
 const DEFAULT_REFRACTION: Required<RefractionOptions> = {
@@ -71,14 +71,14 @@ function makeDispKey(
 }
 
 /**
- * Build the complete Liquid Glass filter.
+ * Build the complete looks-glassy filter.
  *
  * The displacement map (expensive) is cached per geometry configuration.
  * Only the specular map (cheap) is regenerated when the light angle changes.
  */
-export function createLiquidGlassFilter(
-  config: LiquidGlassConfig
-): LiquidGlassFilter {
+export function createLooksGlassyFilter(
+  config: LooksGlassyConfig
+): LooksGlassyFilter {
   const { width, height } = config;
   const ref: Required<RefractionOptions> = { ...DEFAULT_REFRACTION, ...config.refraction };
   const spec: Required<SpecularOptions> = { ...DEFAULT_SPECULAR, ...config.specular };
@@ -219,7 +219,7 @@ export function injectSvgFilter(svgMarkup: string): () => void {
   if (!svgMarkup) return () => {};
 
   const container = document.createElement('div');
-  container.setAttribute('data-liquid-glass', 'true');
+  container.setAttribute('data-looks-glassy', 'true');
   container.style.position = 'absolute';
   container.style.width = '0';
   container.style.height = '0';

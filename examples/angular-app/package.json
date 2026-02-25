@@ -10,6 +10,8 @@
   },
   "private": true,
   "dependencies": {
+    "@looks-glassy/angular": "file:../../packages/angular",
+    "@looks-glassy/core": "file:../../packages/core",
     "@angular/common": "^19.2.0",
     "@angular/compiler": "^19.2.0",
     "@angular/core": "^19.2.0",

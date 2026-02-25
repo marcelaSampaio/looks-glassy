@@ -1,11 +1,13 @@
-# @liquid-glass/angular
+# @looks-glassy/angular
 
-Angular component and directive for the Liquid Glass UI effect — refractive glass with specular highlights, powered by SVG displacement maps.
+Angular component and directive for the looks-glassy UI effect — refractive glass with specular highlights, powered by SVG displacement maps.
+
+<img src="../../docs/images/angular-example.png" alt="@looks-glassy/angular example" width="720" />
 
 ## Installation
 
 ```bash
-npm install @liquid-glass/core @liquid-glass/angular
+npm install @looks-glassy/core @looks-glassy/angular
 ```
 
 **Requires:** Angular 17+
@@ -14,16 +16,16 @@ npm install @liquid-glass/core @liquid-glass/angular
 
 ```typescript
 import { Component } from '@angular/core';
-import { LiquidGlassComponent } from '@liquid-glass/angular';
+import { LooksGlassyComponent } from '@looks-glassy/angular';
 
 @Component({
   selector: 'app-demo',
   standalone: true,
-  imports: [LiquidGlassComponent],
+  imports: [LooksGlassyComponent],
   template: `
-    <liquid-glass [width]="300" [height]="200">
+    <looks-glassy [width]="300" [height]="200">
       <p>Content behind glass</p>
-    </liquid-glass>
+    </looks-glassy>
   `,
 })
 export class DemoComponent {}
@@ -34,13 +36,13 @@ export class DemoComponent {}
 Apply the effect to any existing element:
 
 ```typescript
-import { LiquidGlassDirective } from '@liquid-glass/angular';
+import { LooksGlassyDirective } from '@looks-glassy/angular';
 
 @Component({
   standalone: true,
-  imports: [LiquidGlassDirective],
+  imports: [LooksGlassyDirective],
   template: `
-    <div liquidGlass [lgWidth]="300" [lgHeight]="200"
+    <div looksGlassy [lgWidth]="300" [lgHeight]="200"
          style="width: 300px; height: 200px;">
       Content
     </div>

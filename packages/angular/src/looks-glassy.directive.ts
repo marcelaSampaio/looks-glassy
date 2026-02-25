@@ -1,41 +1,40 @@
 import {
-  Component,
+  Directive,
   ElementRef,
   Input,
   OnChanges,
   OnDestroy,
   OnInit,
+  Renderer2,
   SimpleChanges,
-  ViewChild,
-  ChangeDetectionStrategy,
   NgZone,
 } from '@angular/core';
 import {
-  createLiquidGlassFilter,
+  createLooksGlassyFilter,
   injectSvgFilter,
   type SurfaceType,
   type SurfaceFunction,
-  type LiquidGlassFilter,
-} from '@liquid-glass/core';
+  type LooksGlassyFilter,
+} from '@looks-glassy/core';
 
-@Component({
-  selector: 'liquid-glass',
+/**
+ * Directive that applies the looks-glassy effect to any host element.
+ *
+ * Usage:
+ * ```html
+ * <div looksGlassy [glassThickness]="80" [bezelWidth]="24">
+ *   Content here
+ * </div>
+ * ```
+ *
+ * The directive injects a ::before (tint + inner shadow) and ::after
+ * (backdrop-filter) layer via DOM manipulation, plus the SVG filter definition.
+ */
+@Directive({
+  selector: '[looksGlassy]',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div
-      #wrapper
-      [style]="wrapperStyle"
-      [class]="cssClass"
-    >
-      <div [style]="beforeStyle" data-liquid-glass="before"></div>
-      <div style="position: relative; z-index: 2">
-        <ng-content></ng-content>
-      </div>
-    </div>
-  `,
 })
-export class LiquidGlassComponent implements OnInit, OnChanges, OnDestroy {
+export class LooksGlassyDirective implements OnInit, OnChanges, OnDestroy {
   // --- Refraction ---
   @Input() surface: SurfaceType | SurfaceFunction = 'convex_squircle';
   @Input() glassThickness = 80;
@@ -59,28 +58,24 @@ export class LiquidGlassComponent implements OnInit, OnChanges, OnDestroy {
   @Input() borderRadius = 32;
 
   // --- Size (auto-measured if not set) ---
-  @Input() width: number | undefined;
-  @Input() height: number | undefined;
-
-  /** Optional CSS class forwarded to the wrapper */
-  @Input() cssClass = '';
-
-  @ViewChild('wrapper', { static: true })
-  wrapperRef!: ElementRef<HTMLDivElement>;
-
-  wrapperStyle: Record<string, string> = {};
-  beforeStyle: Record<string, string> = {};
-  afterStyle: Record<string, string> = {};
+  @Input() lgWidth: number | undefined;
+  @Input() lgHeight: number | undefined;
 
   private _cleanupSvg: (() => void) | null = null;
   private _resizeObserver: ResizeObserver | null = null;
+  private _beforeEl: HTMLElement | null = null;
   private _measuredWidth = 0;
   private _measuredHeight = 0;
 
-  constructor(private ngZone: NgZone) {}
+  constructor(
+    private el: ElementRef<HTMLElement>,
+    private renderer: Renderer2,
+    private ngZone: NgZone
+  ) {}
 
   ngOnInit(): void {
-    if (this.width === undefined || this.height === undefined) {
+    this._ensureLayers();
+    if (this.lgWidth === undefined || this.lgHeight === undefined) {
       this._setupResizeObserver();
     } else {
       this._rebuild();
@@ -94,10 +89,21 @@ export class LiquidGlassComponent implements OnInit, OnChanges, OnDestroy {
   ngOnDestroy(): void {
     this._cleanupSvg?.();
     this._resizeObserver?.disconnect();
+    this._beforeEl?.remove();
+  }
+
+  private _ensureLayers(): void {
+    const host = this.el.nativeElement;
+
+    // Create ::before equivalent (tint + inner shadow overlay)
+    this._beforeEl = this.renderer.createElement('div') as HTMLElement;
+    this._beforeEl.setAttribute('data-looks-glassy', 'before');
+    this._beforeEl.setAttribute('aria-hidden', 'true');
+    this.renderer.insertBefore(host, this._beforeEl, host.firstChild);
   }
 
   private _setupResizeObserver(): void {
-    const el = this.wrapperRef.nativeElement;
+    const el = this.el.nativeElement;
     this._resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const { width, height } = entry.contentRect;
@@ -114,14 +120,13 @@ export class LiquidGlassComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private _rebuild(): void {
-    const w = this.width ?? this._measuredWidth;
-    const h = this.height ?? this._measuredHeight;
+    const w = this.lgWidth ?? this._measuredWidth;
+    const h = this.lgHeight ?? this._measuredHeight;
     if (w <= 0 || h <= 0) return;
 
-    // Clean up previous SVG
     this._cleanupSvg?.();
 
-    const filter: LiquidGlassFilter = createLiquidGlassFilter({
+    const filter: LooksGlassyFilter = createLooksGlassyFilter({
       width: w,
       height: h,
       refraction: {
@@ -152,8 +157,17 @@ export class LiquidGlassComponent implements OnInit, OnChanges, OnDestroy {
       this._cleanupSvg = injectSvgFilter(filter.svgMarkup);
     }
 
-    this.wrapperStyle = { ...filter.elementStyles };
-    this.beforeStyle = { ...filter.beforeStyles };
-    this.afterStyle = { ...filter.afterStyles };
+    // Apply element styles to host
+    const host = this.el.nativeElement;
+    Object.entries(filter.elementStyles).forEach(([k, v]) => {
+      this.renderer.setStyle(host, k, v);
+    });
+
+    // Apply before styles (tint + inner shadow)
+    if (this._beforeEl) {
+      Object.entries(filter.beforeStyles).forEach(([k, v]) => {
+        this.renderer.setStyle(this._beforeEl, k, v);
+      });
+    }
   }
 }

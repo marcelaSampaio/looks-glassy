@@ -1,5 +1,5 @@
-export { LiquidGlass } from './LiquidGlass.js';
-export type { LiquidGlassProps } from './LiquidGlass.js';
+export { LooksGlassy } from './LooksGlassy.js';
+export type { LooksGlassyProps } from './LooksGlassy.js';
 
 // Re-export core types and utilities for convenience
 export {
@@ -10,6 +10,6 @@ export {
   type RefractionOptions,
   type SpecularOptions,
   type EnhancementOptions,
-  type LiquidGlassConfig,
-  type LiquidGlassFilter,
-} from '@liquid-glass/core';
+  type LooksGlassyConfig,
+  type LooksGlassyFilter,
+} from '@looks-glassy/core';

@@ -1,7 +1,7 @@
 {
-  "name": "@liquid-glass/react",
+  "name": "@looks-glassy/react",
   "version": "0.1.0",
-  "description": "React component for Liquid Glass UI effects — refractive glass with specular highlights",
+  "description": "React component for looks-glassy UI effects — refractive glass with specular highlights",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -32,7 +32,7 @@
     "react-dom": ">=18.0.0"
   },
   "dependencies": {
-    "@liquid-glass/core": "^0.1.0"
+    "@looks-glassy/core": "^0.1.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.0",
@@ -42,5 +42,5 @@
     "typescript": "^5.5.0"
   },
   "license": "MIT",
-  "keywords": ["liquid-glass", "react", "glass", "refraction", "backdrop-filter", "apple"]
+  "keywords": ["looks-glassy", "react", "glass", "refraction", "backdrop-filter", "apple"]
 }

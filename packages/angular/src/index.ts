@@ -1,5 +1,5 @@
-export { LiquidGlassComponent } from './liquid-glass.component.js';
-export { LiquidGlassDirective } from './liquid-glass.directive.js';
+export { LooksGlassyComponent } from './looks-glassy.component.js';
+export { LooksGlassyDirective } from './looks-glassy.directive.js';
 
 // Re-export core types for convenience
 export {
@@ -10,6 +10,6 @@ export {
   type RefractionOptions,
   type SpecularOptions,
   type EnhancementOptions,
-  type LiquidGlassConfig,
-  type LiquidGlassFilter,
-} from '@liquid-glass/core';
+  type LooksGlassyConfig,
+  type LooksGlassyFilter,
+} from '@looks-glassy/core';

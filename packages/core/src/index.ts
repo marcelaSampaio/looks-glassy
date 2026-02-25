@@ -1,5 +1,5 @@
 export {
-  createLiquidGlassFilter,
+  createLooksGlassyFilter,
   injectSvgFilter,
 } from './filter-builder.js';
 
@@ -17,6 +17,6 @@ export type {
   RefractionOptions,
   SpecularOptions,
   EnhancementOptions,
-  LiquidGlassConfig,
-  LiquidGlassFilter,
+  LooksGlassyConfig,
+  LooksGlassyFilter,
 } from './types.js';

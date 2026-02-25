@@ -1,19 +1,19 @@
-# @liquid-glass/core
+# @looks-glassy/core
 
-Framework-agnostic core for the Liquid Glass UI effect — physics-based refraction, SVG displacement map generation, and filter building.
+Framework-agnostic core for the looks-glassy UI effect — physics-based refraction, SVG displacement map generation, and filter building.
 
 ## Installation
 
 ```bash
-npm install @liquid-glass/core
+npm install @looks-glassy/core
 ```
 
 ## Usage
 
 ```typescript
-import { createLiquidGlassFilter, injectSvgFilter } from '@liquid-glass/core';
+import { createLooksGlassyFilter, injectSvgFilter } from '@looks-glassy/core';
 
-const filter = createLiquidGlassFilter({
+const filter = createLooksGlassyFilter({
   width: 300,
   height: 200,
   refraction: { surface: 'convex_squircle', glassThickness: 80 },
@@ -32,7 +32,7 @@ cleanup();
 
 | Export | Description |
 |--------|-------------|
-| `createLiquidGlassFilter()` | Build a complete SVG filter + CSS styles for a given size and config |
+| `createLooksGlassyFilter()` | Build a complete SVG filter + CSS styles for a given size and config |
 | `injectSvgFilter()` | Inject SVG markup into the DOM, returns a cleanup function |
 | `generateDisplacementMap()` | Generate a displacement map as a PNG data URL |
 | `generateSpecularMap()` | Generate a specular highlight map as a PNG data URL |
@@ -41,7 +41,7 @@ cleanup();
 | `resolveSurface()` | Resolve a surface type string to its function |
 | `supportsBackdropSvgFilter()` | Detect browser support for SVG backdrop-filter |
 
-All TypeScript types (`LiquidGlassConfig`, `LiquidGlassFilter`, `SurfaceType`, `SurfaceFunction`, etc.) are also exported.
+All TypeScript types (`LooksGlassyConfig`, `LooksGlassyFilter`, `SurfaceType`, `SurfaceFunction`, etc.) are also exported.
 
 ## Documentation
 

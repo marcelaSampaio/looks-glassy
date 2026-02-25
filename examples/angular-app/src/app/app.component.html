@@ -105,7 +105,7 @@
   <div class="content">
     <!-- Hero -->
     <header class="hero">
-      <h1>&#64;liquid-glass/angular</h1>
+      <h1>&#64;looks-glassy/angular</h1>
       <p>Physics-based glass refraction for Angular. Tweak all parameters live with the controls panel.</p>
       <span class="badge">
         {{ isSupported ? 'Full refraction active' : 'Blur fallback (needs Chromium)' }}
@@ -113,11 +113,11 @@
     </header>
 
     <!-- ─── Section 1: Component usage ─── -->
-    <div class="section-title">&lt;liquid-glass&gt; Component</div>
+    <div class="section-title">&lt;looks-glassy&gt; Component</div>
     <div class="showcase-row">
 
       <!-- Search bar -->
-      <liquid-glass
+      <looks-glassy
         [surface]="p.surface"
         [glassThickness]="p.thickness"
         [bezelWidth]="p.bezel"
@@ -138,10 +138,10 @@
           </svg>
           <span>Search...</span>
         </div>
-      </liquid-glass>
+      </looks-glassy>
 
       <!-- Music card -->
-      <liquid-glass
+      <looks-glassy
         [surface]="p.surface"
         [glassThickness]="p.thickness"
         [bezelWidth]="p.bezel"
@@ -166,10 +166,10 @@
           <div class="artist">Angular Prism</div>
           <div class="progress-bar"><div class="fill"></div></div>
         </div>
-      </liquid-glass>
+      </looks-glassy>
 
       <!-- Circle -->
-      <liquid-glass
+      <looks-glassy
         [surface]="p.surface"
         [glassThickness]="p.thickness"
         [bezelWidth]="40"
@@ -188,16 +188,16 @@
           <div class="temp">18°</div>
           <div class="label">Lisboa</div>
         </div>
-      </liquid-glass>
+      </looks-glassy>
     </div>
 
     <!-- ─── Section 2: Directive usage ─── -->
-    <div class="section-title">[liquidGlass] Directive</div>
+    <div class="section-title">[looksGlassy] Directive</div>
     <p class="section-desc">The directive applies the effect to any host element — no wrapper needed.</p>
 
     <div class="card-grid">
       <div *ngFor="let n of notifications"
-           liquidGlass
+           looksGlassy
            [surface]="p.surface"
            [glassThickness]="p.thickness"
            [bezelWidth]="p.bezel"
@@ -238,7 +238,7 @@
     <!-- ─── Section 3: Stat widgets ─── -->
     <div class="section-title">Dashboard Widgets</div>
     <div class="stat-grid">
-      <liquid-glass *ngFor="let s of stats"
+      <looks-glassy *ngFor="let s of stats"
         [surface]="p.surface"
         [glassThickness]="p.thickness"
         [bezelWidth]="p.bezel"
@@ -258,7 +258,7 @@
           <div class="stat-label">{{ s.label }}</div>
           <div class="stat-change">{{ s.change }}</div>
         </div>
-      </liquid-glass>
+      </looks-glassy>
     </div>
   </div>
 </div>

@@ -1,7 +1,7 @@
 {
-  "name": "@liquid-glass/angular",
+  "name": "@looks-glassy/angular",
   "version": "0.1.0",
-  "description": "Angular directive and component for Liquid Glass UI effects",
+  "description": "Angular directive and component for looks-glassy UI effects",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -32,7 +32,7 @@
     "@angular/common": ">=17.0.0"
   },
   "dependencies": {
-    "@liquid-glass/core": "^0.1.0"
+    "@looks-glassy/core": "^0.1.0"
   },
   "devDependencies": {
     "@angular/core": "^19.0.0",
@@ -42,5 +42,5 @@
     "zone.js": "^0.15.0"
   },
   "license": "MIT",
-  "keywords": ["liquid-glass", "angular", "glass", "refraction", "backdrop-filter", "apple"]
+  "keywords": ["looks-glassy", "angular", "glass", "refraction", "backdrop-filter", "apple"]
 }

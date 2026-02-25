@@ -10,13 +10,13 @@ import React, {
   type HTMLAttributes,
 } from 'react';
 import {
-  createLiquidGlassFilter,
+  createLooksGlassyFilter,
   type SurfaceType,
   type SurfaceFunction,
-  type LiquidGlassFilter,
-} from '@liquid-glass/core';
+  type LooksGlassyFilter,
+} from '@looks-glassy/core';
 
-export interface LiquidGlassProps
+export interface LooksGlassyProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'style'> {
   children?: ReactNode;
 
@@ -70,7 +70,7 @@ export interface LiquidGlassProps
 let _instanceId = 0;
 
 /**
- * `<LiquidGlass>` — a React component that applies a refractive glass effect
+ * `<LooksGlassy>` — a React component that applies a refractive glass effect
  * using SVG displacement maps and `backdrop-filter`.
  *
  * The SVG filter is maintained in a persistent DOM node and updated in-place
@@ -78,8 +78,8 @@ let _instanceId = 0;
  *
  * Falls back to `backdrop-filter: blur(...)` on non-Chromium browsers.
  */
-export const LiquidGlass = forwardRef<HTMLDivElement, LiquidGlassProps>(
-  function LiquidGlass(props, ref) {
+export const LooksGlassy = forwardRef<HTMLDivElement, LooksGlassyProps>(
+  function LooksGlassy(props, ref) {
     const {
       children,
       surface,
@@ -146,9 +146,9 @@ export const LiquidGlass = forwardRef<HTMLDivElement, LiquidGlassProps>(
     const height = heightProp ?? measured.h;
 
     // Build the filter
-    const filter: LiquidGlassFilter | null = useMemo(() => {
+    const filter: LooksGlassyFilter | null = useMemo(() => {
       if (width <= 0 || height <= 0) return null;
-      return createLiquidGlassFilter({
+      return createLooksGlassyFilter({
         width,
         height,
         refraction: {
@@ -198,7 +198,7 @@ export const LiquidGlass = forwardRef<HTMLDivElement, LiquidGlassProps>(
     // Create persistent SVG container on mount, remove on unmount
     useEffect(() => {
       const container = document.createElement('div');
-      container.setAttribute('data-liquid-glass', filterId);
+      container.setAttribute('data-looks-glassy', filterId);
       container.style.position = 'absolute';
       container.style.width = '0';
       container.style.height = '0';
@@ -252,7 +252,7 @@ export const LiquidGlass = forwardRef<HTMLDivElement, LiquidGlassProps>(
         <div
           style={beforeStyle}
           aria-hidden="true"
-          data-liquid-glass="before"
+          data-looks-glassy="before"
         />
         {/* User content */}
         <div style={{ position: 'relative', zIndex: 2 }}>{children}</div>
@@ -261,4 +261,4 @@ export const LiquidGlass = forwardRef<HTMLDivElement, LiquidGlassProps>(
   }
 );
 
-LiquidGlass.displayName = 'LiquidGlass';
+LooksGlassy.displayName = 'LooksGlassy';
