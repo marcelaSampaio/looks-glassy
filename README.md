@@ -203,8 +203,7 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for development setup and guidelines.
 
 ## Acknowledgments
 
-- [looks-glassy in the Browser — kube.io](https://kube.io/blog/looks-glassy-css-svg/) — refraction, displacement maps, and specular technique
-- [archisvaze/looks-glassy](https://github.com/archisvaze/looks-glassy) — demo inspiration and additional controls
+- [Liquid Glass in the Browser — kube.io](https://kube.io/blog/liquid-glass-css-svg) — refraction, displacement maps, and specular technique
 
 ## License
 
