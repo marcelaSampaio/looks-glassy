@@ -54,7 +54,7 @@ The component also accepts all standard `HTMLDivElement` attributes (`className`
 
 ## Documentation
 
-See the [main repository](https://github.com/ArkDev7/looks-glassy) for full documentation, examples, and demos.
+See the [main repository](https://github.com/marcelaSampaio/looks-glassy) for full documentation, examples, and demos.
 
 ## License
 

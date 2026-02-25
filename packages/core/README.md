@@ -45,7 +45,7 @@ All TypeScript types (`LooksGlassyConfig`, `LooksGlassyFilter`, `SurfaceType`, `
 
 ## Documentation
 
-See the [main repository](https://github.com/ArkDev7/looks-glassy) for full documentation, examples, and demos.
+See the [main repository](https://github.com/marcelaSampaio/looks-glassy) for full documentation, examples, and demos.
 
 ## License
 
